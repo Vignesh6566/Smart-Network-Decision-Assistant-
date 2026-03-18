@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Network Assistant | Intelligent Decisions</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Standard meta tags -->
+    <meta name="description" content="A powerful, intelligent network decision assistant to analyze quality and performance.">
+    <meta name="keywords" content="network assistant, network analysis, bandwidth check, latency recommendations">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    
+    <main class="container">
+        <header class="hero">
+            <h1>AI Network <span class="highlight">Decision</span> Assistant</h1>
+            <p>Analyze your connectivity and receive intelligent optimization recommendations instantly.</p>
+        </header>
+
+        <section class="assistant-card">
+            <form id="network-form" class="form-grid">
+                <div class="input-group">
+                    <label for="bandwidth">Bandwidth (Mbps)</label>
+                    <input type="number" id="bandwidth" name="bandwidth" placeholder="e.g. 50" required min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="latency">Latency (ms)</label>
+                    <input type="number" id="latency" name="latency" placeholder="e.g. 20" required min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="devices">Connected Devices</label>
+                    <input type="number" id="devices" name="devices" placeholder="e.g. 3" required min="1" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="usage_type">Usage Type</label>
+                    <select id="usage_type" name="usage_type" required>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Streaming">Streaming</option>
+                        <option value="Video Call">Video Call</option>
+                        <option value="Browsing">General Browsing</option>
+                    </select>
+                </div>
+
+                <div class="button-wrapper">
+                    <button type="submit" id="analyze-btn">Analyze Network</button>
+                </div>
+            </form>
+
+            <!-- Results Section (Initially Hidden) -->
+            <div id="results-section" class="results-container hidden">
+                <div class="status-indicator">
+                    <span id="status-label">Quality Status: </span>
+                    <span id="status-badge"></span>
+                </div>
+                
+                <div class="recommendations-box">
+                    <h3>Optimization Insights</h3>
+                    <ul id="recommendations-list">
+                        <!-- Dynamic content here -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; 2026 Smart Network Decision Assistant. Powered by Intelligent Rule-Based Engine.</p>
+        </footer>
+    </main>
+
+    <!-- Client-side Logic -->
+    <script>
+        document.getElementById('network-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('analyze-btn');
+            const data = {
+                bandwidth: document.getElementById('bandwidth').value,
+                latency: document.getElementById('latency').value,
+                devices: document.getElementById('devices').value,
+                usage_type: document.getElementById('usage_type').value
+            };
+
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (err) {
+                console.error('Fetch error:', err);
+                alert('Connection to server failed.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Analyze Network';
+            }
+        });
+
+        function displayResults(data) {
+            const section = document.getElementById('results-section');
+            const badge = document.getElementById('status-badge');
+            const list = document.getElementById('recommendations-list');
+
+            // Set badge class based on status
+            badge.className = 'badge ' + data.status.toLowerCase();
+            badge.textContent = data.status;
+
+            // Clear and populate list
+            list.innerHTML = '';
+            data.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                list.appendChild(li);
+            });
+
+            // Reveal results
+            section.classList.remove('hidden');
+            section.classList.add('visible');
+            
+            // Smooth scroll to results
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
